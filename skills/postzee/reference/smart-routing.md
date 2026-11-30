@@ -113,13 +113,14 @@ platform == tiktok                          → 9:16
 platform == youtube,   format == feed       → 16:9
 platform == youtube,   format == shorts     → 9:16
 platform == pinterest                       → 2:3
-platform == threads                         → 1:1
 platform == bluesky                         → 1:1
 ```
 
 **Verify support** in the chosen model's `aspectRatios` (from `POSTZEE_LIST_MODELS_DETAILED`). If the ideal aspect isn't supported, fall back to `1:1` (always supported) and note it briefly to the user.
 
 `POSTZEE_LIST_PLATFORM_SPECS` is the live source of truth — call it when stakes are high.
+
+**Never route to Threads or Google Business Profile:** both are coming soon and cannot be connected yet (a spec marked `comingSoon: true` is not a usable destination).
 
 ---
 

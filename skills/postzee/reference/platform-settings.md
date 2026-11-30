@@ -31,7 +31,7 @@ The agent reads platform settings in 4 contexts:
 The user says "story", "story do Instagram", "como reel", "no privado do TikTok" — the agent maps to the right field. **Highest precedence**.
 
 ### 1.2 Content-shape inference
-The user uploaded 9:16 vertical video to Instagram → likely `reel` (not `post`). The user wrote a 50-word caption with `#tags` → standard feed `post`. The user asked for a sequence of 9 slides → carousel `post` (never `story`).
+The user uploaded a single 9:16 vertical video to Instagram → it goes out as a Reel (`post_type: 'post'`, same channel). The user wrote a 50-word caption with `#tags` → standard feed `post`. The user asked for a sequence of 9 slides → carousel `post` (never `story`).
 
 ### 1.3 Channel-platform smart defaults
 TikTok image-only posts: default `autoAddMusic: 'yes'` (otherwise the post feels static). YouTube uploads with no explicit visibility: default `type: 'public'`. Etc.
@@ -55,6 +55,11 @@ Postzee channel platforms: `instagram` (Facebook Business API) and `instagram-st
 |---|---|---|---|
 | `post_type` | string | `'post'` / `'story'` | `'post'` |
 | `collaborators` | array | `[{ label: '@username' }, ...]` | `[]` |
+| `trial_reel` | boolean | `true` / `false` | `false` (see §2.6) |
+| `trial_graduation` | string | `'SS_PERFORMANCE'` (Automatic) / `'MANUAL'` | `'SS_PERFORMANCE'` |
+| `trial_fallback` | string | `'fail'` / `'publish_normal'` | `'fail'` |
+
+**Reels need no separate channel.** A single video with `post_type: 'post'` on the same Instagram channel is published as a Reel.
 
 ### 2.2 Triggers (PT-BR / EN)
 
@@ -65,17 +70,19 @@ Postzee channel platforms: `instagram` (Facebook Business API) and `instagram-st
 | `marca o @X` / `tag @X` / `colab com @X` / `add @X como colaborador` | Add to `collaborators` |
 | `as a story` / `to stories` | `post_type: 'story'` |
 | `as a regular post` / `in feed` | `post_type: 'post'` |
+| `reel` / `como reel` / `as a reel` | single video + `post_type: 'post'` (it is a Reel) |
+| `reel de teste` / `testar o reel` / `testar com quem não me segue` / `para não seguidores` / `trial reel` / `test it first` | `trial_reel: true` (§2.6) |
 
 ### 2.3 Smart defaults
 
 - Carousel (>1 image) → `post_type: 'post'` (IG stories don't support carousels)
-- Single image vertical 9:16 → if user mentioned "reel", that's a separate channel concern (Postzee handles via the instagram-reel channel type — not via `post_type`); otherwise default to `post`
+- Single video → `post_type: 'post'` publishes a Reel on the same channel. Reels are always video: if the user says "reel" but sent an image, ask for the video (or offer a feed post)
 - Single image 1:1 or 4:5 → `post_type: 'post'`
 - Single image 9:16 + caption ≤30 words + no mention of reel/feed → ASK once: *"É pro feed (post normal) ou pro story?"*
 
 ### 2.4 NOT supported by `post_type` field
 
-- **Reels** — goes through a DIFFERENT channel/integration on Postzee (not via Instagram main; via the reel-specific endpoint). The agent recognizes "reel" but DOESN'T set `post_type: 'reel'` (not a valid value). Instead, surface: *"Reels passa por um canal separado — você tem o Instagram Reels conectado?"*. Check via `POSTZEE_LIST_CHANNELS` for reel-type integrations.
+- **`post_type: 'reel'`** is not a valid value. A Reel is simply a single video with `post_type: 'post'` on the same Instagram channel. Never ask for a separate "Instagram Reels" channel: it does not exist.
 - **Lives** — not via this tool.
 - **Notes / IG Notes** — not exposed.
 
@@ -88,6 +95,42 @@ Agent:
 2. Note: carousel → can't be story. Stories accept 1 image at a time.
 3. Surface the conflict + propose: *"Stories só aceitam 1 imagem por vez. Posso (a) postar o carrossel no feed normal e em paralelo subir 1 slide chave como story, ou (b) postar APENAS 1 slide no story. Qual?"*
 4. Wait for user decision. Don't silently fall back to feed (that's the v3.6 bug).
+
+### 2.6 Trial Reels (Reels de teste)
+
+A Trial Reel is shown **mainly** to people who don't follow the account yet (not only to them). It's how a creator tests a hook or idea without filling the profile and the followers' feed. If it performs well it can reach followers too.
+
+**When to offer it**: the user says "testar", "reel de teste", "trial", "para quem não me segue", "não seguidores", "test it first", or wants to try a risky idea. Don't turn it on unprompted; offering it once for a single-video Reel is fine.
+
+**Settings** (Instagram channels only):
+- `trial_reel: true` — a real boolean, never the text `"true"`.
+- `trial_graduation`:
+  - `'SS_PERFORMANCE'` (Automatic, default): if it goes well in the first 72 h, Instagram shows it to followers too.
+  - `'MANUAL'`: the user decides later and shares it with followers **in the Instagram app** (Reel → "Ver insights" → "Compartilhar com todos").
+- `trial_fallback`: what happens if the account can't run a trial. `'fail'` (default) publishes nothing and reports why. `'publish_normal'` publishes it once as a regular Reel, visible to followers. **Only use `'publish_normal'` when the user explicitly agreed** ("se não der, posta normal").
+
+**It only works when** (otherwise the post is refused with a clear reason, nothing is published):
+- exactly one video (.mp4 or .mov) with `post_type: 'post'` (not a story, not a carousel, not an image);
+- no `collaborators` and no first comment;
+- the post does not repeat;
+- the account is professional with at least 200 followers;
+- Trial Reels are enabled for the account. If the answer is `TRIAL_REELS_DISABLED`, tell the user the feature isn't available for their account yet.
+
+**After publishing**:
+- `POSTZEE_GET_POST` returns a `trial` block. If its `status` is `NOT_ELIGIBLE`, `UNAVAILABLE` or `PUBLISHED_AS_NORMAL`, the test **did not run**: never say it is being tested.
+- `POSTZEE_GET_TRIAL_REEL_RESULTS` returns views, reach, likes, shares, saves, average watch time and skip rate at 1 h, 6 h, 24 h, 48 h, 72 h and 7 days, plus a comparison with the account's previous tests (or its regular Reels). The first numbers usually arrive about 24 h after publishing. A missing number means Instagram hasn't reported it yet, not zero. Comparisons are indicative.
+- **Sharing with followers is always done by the user in the Instagram app.** Postzee can't do it for them. Give the share link (`shareUrl`) and the two steps. When the user confirms they shared it, call `POSTZEE_MARK_TRIAL_SHARED`.
+
+**Worked example**
+
+User: *"posta esse vídeo como reel de teste amanhã às 19h, só pra quem não me segue"*
+
+Agent:
+1. Check it's one video and an Instagram channel.
+2. Correct the expectation gently: *"Ele aparece principalmente para quem ainda não segue você."*
+3. Ask once about the mode if the user didn't say: *"Automático (o Instagram mostra para seus seguidores se for bem nas primeiras 72 h) ou Manual (você decide depois, no app)?"*
+4. `POSTZEE_CREATE_POST` with `settings: { post_type: 'post', trial_reel: true, trial_graduation: 'SS_PERFORMANCE' }`.
+5. Tell the user the first results come in about 24 h.
 
 ---
 
@@ -227,9 +270,11 @@ X enforces 280 chars (4000 for X Premium). Postzee will fail-fast on long text �
 
 ---
 
-## 7. Threads (Meta)
+## 7. Threads (Meta) — COMING SOON
 
-Postzee channel platform: `threads`.
+> **Coming soon: Threads cannot be connected to Postzee yet** (waiting for Meta's approval). Never offer Threads as a destination, never suggest connecting it, and never route a post to it. If the user asks for Threads, say it is coming soon and offer Instagram, X or Bluesky instead. The notes below only apply once Threads is live.
+
+Postzee channel platform: `threads` (not available yet).
 
 ### 7.1 Settings
 
@@ -320,7 +365,7 @@ The same content, written differently per channel:
 | Instagram | 200-400 chars | Conversational, emoji-friendly | 3-5 niche tags | Frequent |
 | LinkedIn | 800-1500 words | Professional, opinionated | 3-5 niche tags at end | Generous |
 | X | 240-280 chars | Punchy, declarative | 0-2 tags | Sparing |
-| Threads | 200-500 chars | Conversational, low-effort | None | Frequent |
+| Threads (coming soon — do not offer) | 200-500 chars | Conversational, low-effort | None | Frequent |
 | TikTok | 100-150 chars (the body) | Hook-first, then explainer | 2-3 trending | Sparing |
 | YouTube (description) | 500-2000 words | Structured, sections, timestamps | 5-10 tags at end | Generous + headers |
 | Facebook | 80-200 chars | Conversational | 1-3 tags | Light |
@@ -373,4 +418,6 @@ Pasting an IG caption verbatim to LinkedIn (or vice versa) is a tell of low-effo
 - `copywriting-mastery.md` §5 — caption frameworks per platform
 - `smart-routing.md` — channel selection by content type
 
-The full list of supported platforms beyond the top-8 documented here: Bluesky, Discord, Mastodon, Lemmy, Slack, Reddit, Telegram, VK, Medium, Dev.to, Hashnode, WordPress, Dribbble, Warpcast, Nostr, GMB (Google My Business), ListMonk. See the DTOs directly when supporting those.
+The full list of supported platforms beyond the top-8 documented here: Bluesky, Discord, Mastodon, Lemmy, Slack, Reddit, Telegram, VK, Medium, Dev.to, Hashnode, WordPress, Dribbble, Warpcast, Nostr, ListMonk. See the DTOs directly when supporting those.
+
+**Coming soon (cannot be connected yet — never offer, never route to them):** Threads and Google Business Profile (GMB). Both are waiting for platform approval (Meta / Google).

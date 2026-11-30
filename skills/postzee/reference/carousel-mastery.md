@@ -73,7 +73,7 @@ Postzee renders up to 15 slides, but each social network has its own ceiling. Al
 | Facebook Page | 2 | 10 | Same as IG |
 | LinkedIn (Personal + Page) | 2 | 20 | More room for long-form |
 | TikTok | 2 | 35 | Photo carousel mode |
-| Threads | 2 | 20 | — |
+| Threads (coming soon — not available yet) | 2 | 20 | — |
 | X (Twitter) | 1 | **4** | Multi-media tweet — not a true carousel UX |
 | Pinterest | 2 | 5 | Carousel pin |
 | Bluesky / Mastodon | 1 | 4 | Multi-attachment post |

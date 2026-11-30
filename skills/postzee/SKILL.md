@@ -3,7 +3,7 @@ name: postzee
 description: World-class creative director, copywriter, video producer and social media manager powered by Postzee. Generate AI images/carousels/videos and post to 30+ social networks. Use when the user wants to create AI media, carousels, multi-scene videos, talking-head videos, or schedule social posts.
 user-invocable: true
 metadata: {"primaryEnv": "POSTZEE_MCP_URL", "emoji": "🎬"}
-version: 4.2.0
+version: 4.3.0
 ---
 
 # Postzee — World-Class AI Social Media Studio
@@ -68,12 +68,12 @@ The same rule applies to any intermediate technical output: don't dump raw compo
 
 ## 1. Skill Version Check (run on every new session)
 
-This skill ships pinned to a version (`4.1.0` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
+This skill ships pinned to a version (`4.3.0` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
 
 **Protocol:**
 
 1. **First message of any session** — call `POSTZEE_GET_CONTEXT` (you would do this anyway for plan/credit awareness, see §2).
-2. Compare `skill.currentVersion` from the response to your installed version (`4.1.0`).
+2. Compare `skill.currentVersion` from the response to your installed version (`4.3.0`).
 3. If they differ:
    - **Tell the user once**, in their language, briefly. Use the update path that matches their client. The MCP response now includes `skill.downloadUrl` (direct ZIP) and `skill.releaseNotesUrl` (release notes) — share those when relevant:
      - **Claude Code:** `gh skill update postzee`
@@ -134,7 +134,7 @@ It returns a single payload with everything you need:
 ```json
 {
   "skill": {
-    "currentVersion": "3.5.2",
+    "currentVersion": "4.3.0",
     "repoUrl": "...",
     "downloadUrl": "...",        // direct .zip — share with Claude Desktop / Claude.ai users
     "releaseNotesUrl": "..."     // GitHub release page — share when user asks "what changed?"
@@ -334,7 +334,9 @@ If after analysis no pattern works, regenerate the image with an explicit *"leav
 | `POSTZEE_LIST_HEYGEN_AVATARS` | Available HeyGen avatars |
 | `POSTZEE_LIST_HEYGEN_VOICES` | Available HeyGen voices |
 | `POSTZEE_CHECK_JOB` | Poll generation status |
-| `POSTZEE_CREATE_POST` | Publish or schedule a post. v3.7: accepts `settings` for per-platform customization (story vs feed on IG, TikTok privacy/duet/music, YouTube tags, etc.). See `reference/platform-settings.md`. |
+| `POSTZEE_CREATE_POST` | Publish or schedule a post. v3.7: accepts `settings` for per-platform customization (story vs feed on IG, TikTok privacy/duet/music, YouTube tags, Instagram Trial Reels, etc.). See `reference/platform-settings.md`. |
+| `POSTZEE_GET_TRIAL_REEL_RESULTS` | Results of an Instagram Trial Reel (views, reach, shares, watch time, skip rate at 1h/6h/24h/48h/72h/7d) + comparison + share link. Sharing with followers is done by the user in the Instagram app. See `reference/platform-settings.md` §2.6. |
+| `POSTZEE_MARK_TRIAL_SHARED` | Record that the user already shared a Trial Reel with followers in the Instagram app (only after they confirm). |
 
 The legacy `POSTZEE_LIST_IMAGE_MODELS` and `POSTZEE_LIST_VIDEO_MODELS` still work but are superseded by `POSTZEE_LIST_MODELS_DETAILED`.
 
@@ -1248,6 +1250,7 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `list_media_failed` | `POSTZEE_LIST_MEDIA` | Backend error listing media. Don't retry with the same filters; loosen them or call `POSTZEE_LIST_MEDIA` with no search. |
 | `organization_not_found` | any tool | Likely auth/MCP misconfiguration — tell user to verify their MCP URL. |
 | `generation_failed` | `POSTZEE_GENERATE_*` | Different model OR simpler prompt OR shorter duration. Re-validate with `POSTZEE_VALIDATE_GENERATION`. |
+| `TRIAL_*` (e.g. `TRIAL_INVALID_MEDIA`, `TRIAL_REELS_DISABLED`) | `POSTZEE_CREATE_POST` | Trial Reel rules not met (one video, post_type post, no collaborators / first comment / repeat) or not available for the account. Explain in plain words; offer a regular Reel instead. See `reference/platform-settings.md` §2.6. |
 | `post_failed` | `POSTZEE_CREATE_POST` | Network/provider issue. Retry once; if persists, surface the `message` and ask user to check the channel. |
 | `valid: false` (validation) | `POSTZEE_VALIDATE_GENERATION` | Inspect `errors[]` (e.g. duration not allowed, model unsupported, plan blocks AI). Fix params and re-validate. |
 | `willExceedBalance: true` (validation) | `POSTZEE_VALIDATE_GENERATION` | CTA the right credit pack from `POSTZEE_LIST_CREDIT_PACKAGES`. |
@@ -1277,7 +1280,7 @@ For polling: `POSTZEE_CHECK_JOB` may take 10-60s for images, 30-180s for videos,
 | `reference/image-mastery.md` | Single-image methodology: 6-stage workflow with autonomous-mode briefing (3 questions max), winner-first hook + treatment proposal, composition for the 6 movements, iteration loop, hand-off to render. **Read end-to-end before any single-image post.** |
 | `reference/copywriting-mastery.md` | Copywriter brain: 10 inviolable laws (specificity, one-promise, conversation join, pattern interrupt, slippery slope, etc), 5 awareness levels (Schwartz), 12 hook patterns atlas, 4 caption frameworks (AIDA/PAS/BAB/HookPromisePayoffCTA), Brazilian voice register, anti-anglicism. **Required before writing any post.** |
 | `reference/editorial-design.md` | 6 design movements (Editorial/Bold/Minimal/Photo-led/Magazine/Brutalist) with typography pairings + composition + color systems, type contrast law (4:1 minimum), photo treatment (grading, subject placement, blocking), brand bar system (8 canonical positions), highlight block system (orange/red/underline), 4-zone slide anatomy, 9-item visual polish checklist. **Required for any composition.** |
-| `reference/platform-settings.md` | Per-network publish settings reference: Instagram (post/story + collaborators), TikTok (privacy/duet/stitch/comment/title/music), YouTube (visibility/tags), LinkedIn (carousel), X/Threads/Pinterest/Facebook + cross-cutting concerns. **Required before any `POSTZEE_CREATE_POST` call.** Includes triggers (PT-BR + EN), smart defaults, and the per-platform settings passthrough on the MCP tool. |
+| `reference/platform-settings.md` | Per-network publish settings reference: Instagram (post/story + collaborators), TikTok (privacy/duet/stitch/comment/title/music), YouTube (visibility/tags), LinkedIn (carousel), X/Pinterest/Facebook + cross-cutting concerns (Threads and Google Business Profile are **coming soon**: never offer them). **Required before any `POSTZEE_CREATE_POST` call.** Includes triggers (PT-BR + EN), smart defaults, and the per-platform settings passthrough on the MCP tool. |
 | `reference/carousel-headline-engine.md` | **v3.6** — 10-headline discipline with winner-first surface: internally generate 10 (5 IC + 5 NM) with rejection checklist + coverage rule, surface 1 winner + reasoning. Expansion commands (`outras` / `todas`) reveal top-3 or full 10 on demand. 5 empirical patterns, 6 emotional triggers, lift data, iteration commands. |
 | `reference/carousel-editorial-filter.md` | **v3.5** — anti-AI-slop ruleset: 32+ banned constructions, Portuguese grammar rules, 5-question AI-tone test, 7 quality parameters with 8/10 threshold, banned framings/openings/closings |
 | `reference/carousel-quality-manual.md` | **v3.5** — editorial journalism standard: 18-block / 9-slide structure with word-count targets per block, 4 narrative arcs (Tendência/Tese/Case/Previsão), 7-step revision, 5 final tests, slide-count adaptations (5/7/9/12), penalty rules |

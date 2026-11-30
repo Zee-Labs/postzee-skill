@@ -226,7 +226,7 @@ Write the FULL copy structure for the post:
 
 **For the caption** (what the user pastes when posting via `POSTZEE_CREATE_POST`):
 - Pick the right framework from `copywriting-mastery.md` §5 (AIDA / PAS / BAB / Hook→Promise→Payoff→CTA)
-- 80-200 words for IG/Threads/LinkedIn (LinkedIn allows up to 3000 — but 200 hits the sweet spot for reach)
+- 80-200 words for IG/LinkedIn (LinkedIn allows up to 3000 — but 200 hits the sweet spot for reach)
 - ONE explicit CTA (comment keyword, link, save)
 - 3-5 hashtags max (use SPECIFIC tags from the niche, not generic #marketing)
 

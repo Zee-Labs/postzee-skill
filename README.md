@@ -4,7 +4,7 @@ The most complete AI agent skill for social media production. Turns your agent i
 
 All work goes through the **Postzee MCP HTTP** server. The skill never calls the REST API directly.
 
-**Current version:** `4.0.0` · **Compatible with:** Claude Code, Claude Desktop, Claude Web, OpenClaw, Hermes Agent.
+**Current version:** `4.2.1` · **Compatible with:** Claude Code, Claude Desktop, Claude Web, OpenClaw, Hermes Agent.
 
 ---
 
@@ -109,7 +109,7 @@ Carousels go through the full editorial discipline:
 
 ### Posting
 
-- 30+ social networks (Instagram, Facebook, LinkedIn, X, TikTok, YouTube, Pinterest, Threads, BlueSky, Reddit, Mastodon, Telegram, Discord, Slack, etc.)
+- 30+ social networks (Instagram, Facebook, LinkedIn, X, TikTok, YouTube, Pinterest, BlueSky, Reddit, Mastodon, Telegram, Discord, Slack, etc.; Threads and Google Business Profile coming soon)
 - Carousel posting in correct order (`mediaUrls` array, MediaGroup-backed)
 - Per-platform caption optimization (length, hashtag conventions, hooks)
 - Per-platform settings (Instagram story vs feed, TikTok privacy, YouTube visibility, etc.) via `POSTZEE_CREATE_POST` `settings` field
