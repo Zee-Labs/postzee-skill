@@ -208,7 +208,7 @@ cp -r /tmp/postzee-skill/skills/postzee ~/.claude/skills/postzee
 
 ### Claude Desktop / Claude Web
 
-1. Download the latest skill ZIP from [github.com/Zee-Labs/postzee-skill/releases/latest](https://github.com/Zee-Labs/postzee-skill/releases/latest) (or from the in-app dashboard at [dashboard.postzee.app/settings/account/api/](https://dashboard.postzee.app/settings/account/api/)).
+1. Download the latest skill ZIP from [github.com/Zee-Labs/postzee-skill/releases/latest](https://github.com/Zee-Labs/postzee-skill/releases/latest) (or from the in-app dashboard at [postzee.app/settings/account/api/](https://postzee.app/settings/account/api/)).
 2. Open Claude → Settings → Skills → Add.
 3. Upload the ZIP.
 4. Configure your Postzee MCP URL once — see [Setup](#setup).
@@ -246,7 +246,7 @@ After installation, tell your agent:
 
 > "Configure Postzee with my MCP URL"
 
-Get your MCP URL at [dashboard.postzee.app/settings](https://dashboard.postzee.app/settings) → **API Pública** tab.
+Get your MCP URL at [postzee.app/settings](https://postzee.app/settings) → **API Pública** tab.
 
 ---
 
@@ -358,12 +358,12 @@ The skill knows Postzee's plan structure (FREE / STANDARD / TEAM / PRO / ULTIMAT
 
 ## Links
 
-- [Postzee App](https://dashboard.postzee.app)
+- [Postzee App](https://postzee.app)
 - [Documentation](https://docs.postzee.app)
-- [Buy Credits](https://dashboard.postzee.app/credits)
-- [Manage Plan](https://dashboard.postzee.app/billing)
-- [Connect Channels](https://dashboard.postzee.app/channels)
-- [API Pública Settings (MCP URL + Skill download)](https://dashboard.postzee.app/settings/account/api/)
+- [Buy Credits](https://postzee.app/credits)
+- [Manage Plan](https://postzee.app/billing)
+- [Connect Channels](https://postzee.app/channels)
+- [API Pública Settings (MCP URL + Skill download)](https://postzee.app/settings/account/api/)
 - [Releases](https://github.com/Zee-Labs/postzee-skill/releases)
 
 ---

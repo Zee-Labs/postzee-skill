@@ -60,7 +60,7 @@ Run all "generate-only" checks first. THEN add:
 | State | Behavior |
 |-------|----------|
 | `plan.canPost === false` (FREE) | **Critical.** Either: (a) generate the asset and tell user "I generated it, but to publish via Postzee you need a paid plan — recommend STANDARD" with file delivery as fallback. (b) BEFORE generating, check if they care about posting; if yes, propose plan upgrade upfront. Default to (b) for transparency. |
-| `plan.canPost === true` but `channels.active === 0` | **Block.** If `channels.connected === 0` → tell user to connect channels at https://dashboard.postzee.app/channels. If `channels.requiresReauth > 0` → tell them to **reconnect** the expired token. If `channels.disabled > 0` → tell them to **re-enable** (different from reconnect). Don't generate yet — they'd waste credits. |
+| `plan.canPost === true` but `channels.active === 0` | **Block.** If `channels.connected === 0` → tell user to connect channels at https://postzee.app/channels. If `channels.requiresReauth > 0` → tell them to **reconnect** the expired token. If `channels.disabled > 0` → tell them to **re-enable** (different from reconnect). Don't generate yet — they'd waste credits. |
 | `plan.postsRemaining === 0` (subscriber hit cap) | **Block posting** but allow generation if they have credits. CTA next-tier upgrade (live values via `POSTZEE_LIST_PLANS`). |
 | `channels.requiresReauth > 0` AND `channels.active > 0` | Proceed with active channels. Mention which one needs **reconnection** (use the per-channel `actionMessage` from `POSTZEE_LIST_CHANNELS`). |
 | `channels.disabled > 0` AND `channels.active > 0` | Proceed with active channels. Mention which is **disabled** — re-enable, not reconnect. |

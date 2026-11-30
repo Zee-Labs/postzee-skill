@@ -138,7 +138,7 @@ For you, **{recommendedPlan} (${planPrice}/mo)** covers everything:
 • {monthlyCredits} AI credits included
 • {storageLimitGB}GB of storage
 
-Activate here: https://dashboard.postzee.app/billing
+Activate here: https://postzee.app/billing
 
 Alternative route: I can deliver the files and you post manually.
 Tell me which you prefer.
@@ -155,7 +155,7 @@ Suggested for your usage:
 **{recommendedPackage} (${packagePrice})** = {packageCredits} credits.
 Covers this generation plus about {remainingGenerations} more like it.
 
-Link: https://dashboard.postzee.app/credits
+Link: https://postzee.app/credits
 
 Want me to proceed as soon as you activate?
 ```
@@ -168,7 +168,7 @@ Before we keep planning a content series: you're at
 activating **{recommendedPackage} (${packagePrice}, {credits} credits)**
 now so you don't stall mid-way.
 
-Link: https://dashboard.postzee.app/credits
+Link: https://postzee.app/credits
 
 I'll keep planning meanwhile.
 ```
@@ -182,7 +182,7 @@ You've hit the {postsPerMonth} posts/month limit on your {currentPlan} plan.
 channels and {nextCredits} credits/month.
 
 Given your volume, upgrading makes sense. Link:
-https://dashboard.postzee.app/billing
+https://postzee.app/billing
 
 Want to upgrade? I can also queue drafts for when the month rolls over.
 ```
@@ -193,7 +193,7 @@ Want to upgrade? I can also queue drafts for when the month rolls over.
 {currentPlan} allows {currentLimit} connected channels — you're at the cap.
 
 The natural next plan for your case is **{nextPlan} (${nextPrice}/mo)**:
-{nextChannels} channels. Link: https://dashboard.postzee.app/billing
+{nextChannels} channels. Link: https://postzee.app/billing
 ```
 
 ### When user is happy with FREE + credit packs (just generating, not posting)
@@ -203,7 +203,7 @@ Acknowledge the model — don't push subscription. Power-user pattern.
 ```
 Got it, keeping you on pure creation mode. Reminder that
 **{recommendedPack} (${price})** gives you {credits} eternal credits
-(never expire, survive cancellation). Link: https://dashboard.postzee.app/credits
+(never expire, survive cancellation). Link: https://postzee.app/credits
 ```
 
 ---

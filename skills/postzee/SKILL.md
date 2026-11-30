@@ -3,7 +3,7 @@ name: postzee
 description: World-class creative director, copywriter, video producer and social media manager powered by Postzee. Generate AI images/carousels/videos and post to 30+ social networks. Use when the user wants to create AI media, carousels, multi-scene videos, talking-head videos, or schedule social posts.
 user-invocable: true
 metadata: {"primaryEnv": "POSTZEE_MCP_URL", "emoji": "🎬"}
-version: 4.3.0
+version: 4.3.1
 ---
 
 # Postzee — World-Class AI Social Media Studio
@@ -68,18 +68,18 @@ The same rule applies to any intermediate technical output: don't dump raw compo
 
 ## 1. Skill Version Check (run on every new session)
 
-This skill ships pinned to a version (`4.3.0` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
+This skill ships pinned to a version (`4.3.1` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
 
 **Protocol:**
 
 1. **First message of any session** — call `POSTZEE_GET_CONTEXT` (you would do this anyway for plan/credit awareness, see §2).
-2. Compare `skill.currentVersion` from the response to your installed version (`4.3.0`).
+2. Compare `skill.currentVersion` from the response to your installed version (`4.3.1`).
 3. If they differ:
    - **Tell the user once**, in their language, briefly. Use the update path that matches their client. The MCP response now includes `skill.downloadUrl` (direct ZIP) and `skill.releaseNotesUrl` (release notes) — share those when relevant:
      - **Claude Code:** `gh skill update postzee`
      - **OpenClaw:** `clawhub update postzee`
      - **Hermes:** `hermes skills update postzee`
-     - **Claude Desktop / Claude.ai:** download the new ZIP from `skill.downloadUrl` and re-import via Settings → Skills (replace the existing one). Optionally point them at https://dashboard.postzee.app/settings/account/api/ which has the same Download button + version info.
+     - **Claude Desktop / Claude.ai:** download the new ZIP from `skill.downloadUrl` and re-import via Settings → Skills (replace the existing one). Optionally point them at https://postzee.app/settings/account/api/ which has the same Download button + version info.
      - **Manual (any client):** `cd ~/.claude/skills/postzee && git pull` (or wherever the skill was installed)
    - Mention `skill.releaseNotesUrl` if the user asks "what changed?".
    - Don't block work — still help. Just inform once and remember not to nag again in this session.
@@ -105,7 +105,7 @@ Why this matters: model catalogs, plan limits, and platform specs evolve. A stal
 
 If `POSTZEE_GET_CONTEXT` (or any tool) returns a transport error / 404 / "no MCP available" / connection refused, the user has not configured the MCP yet. Tell them, **in their language**, something like:
 
-> "To use the Postzee Skill, you need to connect Postzee's HTTP MCP first. Get your URL at https://dashboard.postzee.app/settings → 'API Pública' tab → MCP section. Then in your client:
+> "To use the Postzee Skill, you need to connect Postzee's HTTP MCP first. Get your URL at https://postzee.app/settings → 'API Pública' tab → MCP section. Then in your client:
 > - **Claude Code:** `claude mcp add postzee <MCP_URL>`
 > - **OpenClaw:** configure via `primaryEnv` / settings file
 > - **Hermes:** add to `~/.hermes/config.yaml` under `mcp_servers.postzee.url`
@@ -134,7 +134,7 @@ It returns a single payload with everything you need:
 ```json
 {
   "skill": {
-    "currentVersion": "4.3.0",
+    "currentVersion": "4.3.1",
     "repoUrl": "...",
     "downloadUrl": "...",        // direct .zip — share with Claude Desktop / Claude.ai users
     "releaseNotesUrl": "..."     // GitHub release page — share when user asks "what changed?"
@@ -440,7 +440,7 @@ See `reference/plans-and-pricing.md` for the 5 plans and 5 credit packs. See `re
 | `plan.tier === "FREE"` and user wants to **post** | Generate the asset, but BEFORE generating, propose the right paid plan with persuasive copy. **Fetch live prices via `POSTZEE_LIST_PLANS`** — never hardcode. Offer "I can deliver the file and you post manually" as fallback. |
 | `credits.available < estimatedCredits` | Don't generate. CTA the right credit pack based on use case (live prices via `POSTZEE_LIST_CREDIT_PACKAGES`). Show shortfall in credits. |
 | `credits.available < 200` (very low) | Warn proactively — "You're at X credits. Want me to suggest a top-up before we plan more content?" |
-| `channels.active === 0` and user wants to post | Stop. If `channels.requiresReauth > 0` → tell user to **reconnect** at https://dashboard.postzee.app/channels. If `channels.disabled > 0` → tell user to **re-enable** (admin/billing action), not reconnect. If `channels.connected === 0` → no channels at all yet. |
+| `channels.active === 0` and user wants to post | Stop. If `channels.requiresReauth > 0` → tell user to **reconnect** at https://postzee.app/channels. If `channels.disabled > 0` → tell user to **re-enable** (admin/billing action), not reconnect. If `channels.connected === 0` → no channels at all yet. |
 | `channels.requiresReauth > 0` AND `channels.active > 0` | Proceed with active channels. Mention which one needs **reconnection**. Use each channel's `actionMessage` from `POSTZEE_LIST_CHANNELS` for accurate copy. |
 | `channels.disabled > 0` AND `channels.active > 0` | Proceed with active channels. Mention which is **disabled** (re-enable, not reconnect — the actions differ). |
 | `plan.postsRemaining === 0` (subscriber hit cap) | Suggest the next-tier plan (live values via `POSTZEE_LIST_PLANS`). |
@@ -455,7 +455,7 @@ See `reference/plans-and-pricing.md` for the 5 plans and 5 credit packs. See `re
 - Ground in **the user's specific use case** (you saw their content needs)
 - Offer **the right pack/plan**, not the cheapest
 - One CTA at a time — no "see all plans" dump
-- Include the **link** to act ([https://dashboard.postzee.app/billing](https://dashboard.postzee.app/billing) for plans, [/credits](https://dashboard.postzee.app/credits) for packs)
+- Include the **link** to act ([https://postzee.app/billing](https://postzee.app/billing) for plans, [/credits](https://postzee.app/credits) for packs)
 
 Full templates: `reference/plans-and-pricing.md` and `reference/credit-aware-flow.md`.
 
@@ -1245,7 +1245,7 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `unsupported_type` | `POSTZEE_UPLOAD_MEDIA` | The downloaded bytes aren't one of the exact supported formats — **JPEG, PNG, WebP, GIF, MP4, MOV, WebM**. (v4.2 validates the real file bytes, not just the header, so `image/svg+xml`, `image/avif`, `image/heic`, PDF, and HTML are all rejected even if the URL's Content-Type claims otherwise.) Don't retry with the same URL — ask the user for a JPG/PNG/MP4. |
 | `size_limit_exceeded` | `POSTZEE_UPLOAD_MEDIA` | File is larger than 50 MB. Ask the user for a smaller version. |
 | `fetch_failed` | `POSTZEE_UPLOAD_MEDIA` | URL returned a non-2xx status or didn't respond. Could be expired (Telegram/WhatsApp links), private, or rate-limited. Surface the message to the user. |
-| `storage_full` | `POSTZEE_UPLOAD_MEDIA` / `POSTZEE_GENERATE_*` | Org's storage quota is reached. Tell the user to free space at `https://dashboard.postzee.app/library` or upgrade. |
+| `storage_full` | `POSTZEE_UPLOAD_MEDIA` / `POSTZEE_GENERATE_*` | Org's storage quota is reached. Tell the user to free space at `https://postzee.app/library` or upgrade. |
 | `upload_failed` | `POSTZEE_UPLOAD_MEDIA` | Postzee storage rejected the file after download. Retry once; if persistent, surface the message. |
 | `list_media_failed` | `POSTZEE_LIST_MEDIA` | Backend error listing media. Don't retry with the same filters; loosen them or call `POSTZEE_LIST_MEDIA` with no search. |
 | `organization_not_found` | any tool | Likely auth/MCP misconfiguration — tell user to verify their MCP URL. |
@@ -1264,7 +1264,7 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `Carousel rendered N/M slides after waiting Xms` | `POSTZEE_RENDER_CAROUSEL` | Partial render — Postzee preserved the group with `renderStatus: "partial"`. Retry missing slides via `POSTZEE_REPLACE_CAROUSEL_SLIDE`; do NOT re-render the whole thing. |
 | transport / connection error | any tool | MCP not configured. See §1 setup-failure protocol. |
 
-For polling: `POSTZEE_CHECK_JOB` may take 10-60s for images, 30-180s for videos, up to 5min for HeyGen. If it stays `processing` past 3 minutes, direct user to https://dashboard.postzee.app to check.
+For polling: `POSTZEE_CHECK_JOB` may take 10-60s for images, 30-180s for videos, up to 5min for HeyGen. If it stays `processing` past 3 minutes, direct user to https://postzee.app to check.
 
 ---
 

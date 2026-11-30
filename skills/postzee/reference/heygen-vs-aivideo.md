@@ -64,7 +64,7 @@ USER WANTS A PERSON TO SAY SPECIFIC WORDS?
 ```
 1. POSTZEE_GET_CONTEXT
    → check features.heygen === true (means HeyGen API key is configured)
-   → if false, redirect user to https://dashboard.postzee.app/settings
+   → if false, redirect user to https://postzee.app/settings
 
 2. POSTZEE_LIST_HEYGEN_AVATARS
    → Show user options or filter by criteria. Ask (in their language):
@@ -91,7 +91,7 @@ USER WANTS A PERSON TO SAY SPECIFIC WORDS?
 
 Redirect (translate to the user's language):
 > "HeyGen isn't configured on your account yet. Add your API key at
-> https://dashboard.postzee.app/settings → HeyGen integration. Without it,
+> https://postzee.app/settings → HeyGen integration. Without it,
 > I can proceed with Sora 2 or Veo 3.1 which bill on regular Postzee credits.
 > Which do you prefer?"
 
