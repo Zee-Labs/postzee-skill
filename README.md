@@ -1,6 +1,6 @@
 # Postzee Skill
 
-The most complete AI agent skill for social media production. Turns your agent into a **world-class creative director, copywriter, editorial designer, video producer, and social media manager** — generating images, videos, carousels, captions, and posting to 30+ networks.
+The most complete AI agent skill for social media production. Turns your agent into a **world-class creative director, copywriter, editorial designer, video producer, and social media manager** — generating images, videos, carousels, captions, and posting to 25+ networks.
 
 All work goes through the **Postzee MCP HTTP** server. The skill never calls the REST API directly.
 
@@ -117,7 +117,7 @@ Carousels go through the full editorial discipline:
 
 ### Posting
 
-- 30+ social networks (Instagram, Facebook, LinkedIn, X, TikTok, YouTube, Pinterest, BlueSky, Reddit, Mastodon, Telegram, Discord, Slack, etc.; Threads and Google Business Profile coming soon)
+- 25+ social networks (Instagram, Facebook, LinkedIn, X, TikTok, YouTube, Pinterest, BlueSky, Reddit, Mastodon, Telegram, Discord, Slack, etc.; Threads and Google Business Profile coming soon)
 - Carousel posting in correct order (`mediaUrls` array, MediaGroup-backed)
 - Per-platform caption optimization (length, hashtag conventions, hooks)
 - Per-platform settings (Instagram story vs feed, TikTok privacy, YouTube visibility, etc.) via `POSTZEE_CREATE_POST` `settings` field

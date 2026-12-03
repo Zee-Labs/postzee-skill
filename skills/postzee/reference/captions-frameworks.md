@@ -85,7 +85,7 @@ The caption is **half the post**. A great visual with a generic caption underper
 
 > Postzee now generates full videos with AI — 30s cinematic video with captions in any language.
 >
-> Unlike other tools, we connect models like Sora 2 and Veo 3.1 with automatic scheduling across 30+ networks.
+> Unlike other tools, we connect models like Sora 2 and Veo 3.1 with automatic scheduling across 25+ networks.
 >
 > Create 1 month of video content in one afternoon. No video editor. No production house.
 
