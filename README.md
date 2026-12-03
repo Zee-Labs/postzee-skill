@@ -176,7 +176,7 @@ The skill talks to the Postzee backend exclusively through these MCP tools:
 | `POSTZEE_LIST_VIDEO_MODELS` | Video-model catalog |
 | `POSTZEE_LIST_PLATFORM_SPECS` | Per-platform aspect ratios, max slides, captions limits |
 | `POSTZEE_LIST_HEYGEN_AVATARS` / `_VOICES` | HeyGen catalog |
-| `POSTZEE_GET_BEST_POSTING_TIMES` | Best windows per channel in the org's timezone |
+| `POSTZEE_GET_BEST_POSTING_TIMES` | Best windows per channel in the team's time zone (`nextLocal` is ready to use as the schedule date) |
 | `POSTZEE_ESTIMATE_GENERATION_COST` | Cost in credits — single source of truth |
 | `POSTZEE_VALIDATE_GENERATION` | Pre-flight: params valid? credits enough? plan permits? |
 | `POSTZEE_LIST_CHANNELS` | Connected social accounts |
@@ -193,6 +193,7 @@ The skill talks to the Postzee backend exclusively through these MCP tools:
 | `POSTZEE_LIST_MEDIA` | List the org's media library |
 | `POSTZEE_UPLOAD_MEDIA` | Import an external URL into Postzee's CDN |
 | `POSTZEE_CREATE_POST` | Publish or schedule (subscription-gated server-side) |
+| `POSTZEE_SET_TEAM_TIMEZONE` | Team admins only: change the team's time zone (preview first, applies after confirmation) |
 
 ---
 

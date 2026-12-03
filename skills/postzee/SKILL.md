@@ -870,7 +870,7 @@ for (const slide of remainingSlides) {
 }
 ```
 
-Why: APPEND computes `nextOrder = MAX(orderInGroup) + 1` against the live group. Two concurrent appends both read the same `MAX`, both target the same `nextOrder`, and the loser's render is discarded by the de-dup. Postzee now serialises this server-side with a per-group Redis lock — concurrent calls return `Carousel busy, retry` instead of corrupting state — but the right answer is: **don't issue concurrent appends in the first place**.
+Why: APPEND computes `nextOrder = MAX(orderInGroup) + 1` against the live group. Two concurrent appends both read the same `MAX`, both target the same `nextOrder`, and the loser's render is discarded by the de-dup. Postzee now handles one change per carousel at a time — concurrent calls return `Carousel busy, retry` instead of corrupting state — but the right answer is: **don't issue concurrent appends in the first place**.
 
 Mutations on **different** `mediaGroupId`s parallelise normally. The rule is only "one in-flight per group".
 
@@ -1134,7 +1134,7 @@ For subtitles (Whisper, WhisperX, ASS karaoke styles, burn-in), see `reference/s
    - `type: "draft"` — save for later (no date needed)
    - `mediaUrls` — generated URLs **in correct display order** (critical for carousels)
    - `text` — the caption (note: parameter is `text`, not `caption`)
-6. **Read the date back.** A scheduled post's response carries `scheduledFor.dateLabel` (e.g. "sexta-feira, 15/01/2027 às 09:00"). Tell the user exactly that label so they can confirm the day and time.
+6. **Read the date back.** A scheduled post's response carries `scheduledFor.dateLabel` (e.g. "sexta-feira, 15/01/2027 às 09:00"). Tell the user exactly that label so they can confirm the day and time. If the response has no `scheduledFor` (older server), read back the day and time you sent.
 
 ### 12.1 Schedule dates — Hard Rule
 
@@ -1147,7 +1147,7 @@ For subtitles (Whisper, WhisperX, ASS karaoke styles, burn-in), see `reference/s
 - **If `scheduling.days` or `organization.nowLocal` is missing from the context**, do not guess: tell the user the exact date you are about to use (e.g. "Friday, 15/01/2027 at 09:00 — correct?") and wait for their confirmation before scheduling.
 - If the user gives a day but no time (or a time but no clear day), ask for the missing part.
 - "Now" / "right away" → `type: "now"`, never a schedule with the current time.
-- Best times: call `POSTZEE_GET_BEST_POSTING_TIMES` and use the chosen window's `nextLocal` as `date`, unchanged. Its `nextDateLabel` is the text to show the user.
+- Best times: call `POSTZEE_GET_BEST_POSTING_TIMES` and use the chosen window's `nextLocal` as `date`, unchanged. Its `nextDateLabel` is the text to show the user. If a window has no `nextLocal` (older server), combine its `nextDateLocal` and `time` into `YYYY-MM-DDTHH:mm`, make sure it is still ahead of the team's current time, and confirm that exact date with the user before scheduling.
 - The team's time zone lives in **Settings → Preferences** on postzee.app. Only team admins can change it. If the user says the times look shifted, show them the current zone (`organization.timezone`) and point them there. Admins can also ask you to change it: `POSTZEE_SET_TEAM_TIMEZONE` first returns a preview of what happens to already scheduled posts, and applies only after the user confirms that preview. Never change the time zone on your own initiative.
 
 ---
@@ -1266,7 +1266,7 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `subscription_required` | `POSTZEE_CREATE_POST` | FREE plan or post-cap reached. CTA upgrade (live values via `POSTZEE_LIST_PLANS`) + offer file delivery as fallback. |
 | `date_required` | `POSTZEE_CREATE_POST` | Schedule without a date. Ask the user for the day and time (or offer a `nextLocal` from `POSTZEE_GET_BEST_POSTING_TIMES`), then retry (§12.1). |
 | `date_in_past` | `POSTZEE_CREATE_POST` | That time has already passed in the team's time zone. Tell the user the current team time from `nowLocal` in the response and ask for a new time, or offer `type: "now"`. Never move the date on your own. |
-| `z_ambiguous` | `POSTZEE_CREATE_POST` | The date was sent with a `Z`, so it can be read two ways. Show the user the two options (`asTeamLocal.dateLabel` and `asUtc.dateLabel`) — or, if one clearly matches what the user said, use it — then resend that option's `local` value **without** `Z`. |
+| `z_ambiguous` | `POSTZEE_CREATE_POST` | The date was sent with a `Z`, so it can be read two ways. Show the user the two options (`asTeamLocal.dateLabel` and `asUtc.dateLabel`), let them pick, then resend the chosen option's `local` value **without** `Z`. Never pick for them. |
 | `invalid_date` / `date_only_not_allowed` | `POSTZEE_CREATE_POST` | The date is not a full day and time. Ask the user for both, then send `YYYY-MM-DDTHH:mm` (§12.1). |
 | `date_too_far` | `POSTZEE_CREATE_POST` | The date is too far in the future. Ask the user for a closer date and time. |
 | `unsupported_model` | any GENERATE tool | Model temporarily unavailable. Inspect `suggestions[]` in the response and pick one. |
