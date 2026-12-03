@@ -1269,6 +1269,8 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `z_ambiguous` | `POSTZEE_CREATE_POST` | The date was sent with a `Z`, so it can be read two ways. Show the user the two options (`asTeamLocal.dateLabel` and `asUtc.dateLabel`), let them pick, then resend the chosen option's `local` value **without** `Z`. Never pick for them. |
 | `invalid_date` / `date_only_not_allowed` | `POSTZEE_CREATE_POST` | The date is not a full day and time. Ask the user for both, then send `YYYY-MM-DDTHH:mm` (§12.1). |
 | `date_too_far` | `POSTZEE_CREATE_POST` | The date is too far in the future. Ask the user for a closer date and time. |
+| `team_timezone_changing` | `POSTZEE_CREATE_POST` | An admin is changing the team's time zone right now. Wait a few seconds and try once more with the same date. |
+| `team_timezone_invalid` | `POSTZEE_CREATE_POST` | The team's time zone needs attention. Tell the user an admin can set it in Settings → Preferences on postzee.app. |
 | `unsupported_model` | any GENERATE tool | Model temporarily unavailable. Inspect `suggestions[]` in the response and pick one. |
 | `unknown_model` | any GENERATE tool | Model id doesn't exist. Inspect `suggestions[]` in the response and pick one (or call `POSTZEE_LIST_MODELS_DETAILED`). |
 | `wrong_type` | any GENERATE tool | You passed an image model to GENERATE_VIDEO (or vice versa). Re-pick from `POSTZEE_LIST_MODELS_DETAILED({type: "..."})`. |
