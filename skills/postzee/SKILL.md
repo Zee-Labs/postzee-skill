@@ -349,6 +349,8 @@ If after analysis no pattern works, regenerate the image with an explicit *"leav
 | `POSTZEE_LIST_HEYGEN_VOICES` | Available HeyGen voices |
 | `POSTZEE_CHECK_JOB` | Poll generation status |
 | `POSTZEE_CREATE_POST` | Publish or schedule a post. v3.7: accepts `settings` for per-platform customization (story vs feed on IG, TikTok privacy/duet/music, YouTube tags, Instagram Trial Reels, etc.). See `reference/platform-settings.md`. |
+| `POSTZEE_LIST_POSTS` | The team's posts by date: upcoming by default, or one team day (`day`) / a range (`from`, `to`), by channel or state. Use it to find a post the user wants to check or delete. Show `scheduledFor.local`. |
+| `POSTZEE_DELETE_POST` | Delete a scheduled post, draft or failed post on every channel of that send (or only `channelId`); stops a recurring post. Only after the user confirms. A post already live on a network is never deleted there: `removeFromCalendarOnly: true` only removes it from Postzee, and only if the user agrees. Then tell the user which channels and time were removed. |
 | `POSTZEE_SET_TEAM_TIMEZONE` | Team admins only: change the team's time zone. Returns a preview first; applies only with the confirmation it returns, after the user agrees (§12.1). |
 | `POSTZEE_GET_TRIAL_REEL_RESULTS` | Results of an Instagram Trial Reel (views, reach, shares, watch time, skip rate at 1h/6h/24h/48h/72h/7d) + comparison + share link. Sharing with followers is done by the user in the Instagram app. See `reference/platform-settings.md` §2.6. |
 | `POSTZEE_MARK_TRIAL_SHARED` | Record that the user already shared a Trial Reel with followers in the Instagram app (only after they confirm). |
@@ -1284,6 +1286,9 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `organization_not_found` | any tool | Likely auth/MCP misconfiguration — tell user to verify their MCP URL. |
 | `generation_failed` | `POSTZEE_GENERATE_*` | Different model OR simpler prompt OR shorter duration. Re-validate with `POSTZEE_VALIDATE_GENERATION`. |
 | `TRIAL_*` (e.g. `TRIAL_INVALID_MEDIA`, `TRIAL_REELS_DISABLED`) | `POSTZEE_CREATE_POST` | Trial Reel rules not met (one video, post_type post, no collaborators / first comment / repeat) or not available for the account. Explain in plain words; offer a regular Reel instead. See `reference/platform-settings.md` §2.6. |
+| `post_not_found` | `POSTZEE_DELETE_POST`, `POSTZEE_GET_POST` | No post with that id in this team. Find it with `POSTZEE_LIST_POSTS`. |
+| `post_published` | `POSTZEE_DELETE_POST` | It is already live on the network (`publishedChannels`). Postzee cannot delete it there. Ask the user: remove it from the Postzee calendar only (`removeFromCalendarOnly: true`), delete only the channels not yet published (`channelId`), or keep it. |
+| `post_publishing` | `POSTZEE_DELETE_POST` | It is being published right now. Wait a minute, check it with `POSTZEE_GET_POST`, then decide with the user. |
 | `post_failed` | `POSTZEE_CREATE_POST` | Network/provider issue. Retry once; if persists, surface the `message` and ask user to check the channel. |
 | `valid: false` (validation) | `POSTZEE_VALIDATE_GENERATION` | Inspect `errors[]` (e.g. duration not allowed, model unsupported, plan blocks AI). Fix params and re-validate. |
 | `willExceedBalance: true` (validation) | `POSTZEE_VALIDATE_GENERATION` | CTA the right credit pack from `POSTZEE_LIST_CREDIT_PACKAGES`. |
