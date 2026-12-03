@@ -377,7 +377,7 @@ The agent generates ONE master caption (per the framework in `copywriting-master
 
 Best time to post varies by platform + audience. Use `POSTZEE_GET_BEST_POSTING_TIMES` to get the recommended time for the user's channel. Don't hardcode "post at 6pm" — let the data lead.
 
-If user says "agenda pra hoje à noite" → call `POSTZEE_GET_BEST_POSTING_TIMES` for that channel → pick the recommended slot within the user's time window.
+If user says "agenda pra hoje à noite" → call `POSTZEE_GET_BEST_POSTING_TIMES` for that channel → pick the recommended slot within the user's time window and send its `nextLocal` unchanged as `date` (SKILL.md §12.1).
 
 ### 10.4 Reposting / scheduling chains
 

@@ -3,7 +3,7 @@ name: postzee
 description: World-class creative director, copywriter, video producer and social media manager powered by Postzee. Generate AI images/carousels/videos and post to 30+ social networks. Use when the user wants to create AI media, carousels, multi-scene videos, talking-head videos, or schedule social posts.
 user-invocable: true
 metadata: {"primaryEnv": "POSTZEE_MCP_URL", "emoji": "🎬"}
-version: 4.3.1
+version: 4.4.0
 ---
 
 # Postzee — World-Class AI Social Media Studio
@@ -68,12 +68,12 @@ The same rule applies to any intermediate technical output: don't dump raw compo
 
 ## 1. Skill Version Check (run on every new session)
 
-This skill ships pinned to a version (`4.3.1` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
+This skill ships pinned to a version (`4.4.0` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
 
 **Protocol:**
 
 1. **First message of any session** — call `POSTZEE_GET_CONTEXT` (you would do this anyway for plan/credit awareness, see §2).
-2. Compare `skill.currentVersion` from the response to your installed version (`4.3.1`).
+2. Compare `skill.currentVersion` from the response to your installed version (`4.4.0`).
 3. If they differ:
    - **Tell the user once**, in their language, briefly. Use the update path that matches their client. The MCP response now includes `skill.downloadUrl` (direct ZIP) and `skill.releaseNotesUrl` (release notes) — share those when relevant:
      - **Claude Code:** `gh skill update postzee`
@@ -134,7 +134,7 @@ It returns a single payload with everything you need:
 ```json
 {
   "skill": {
-    "currentVersion": "4.3.1",
+    "currentVersion": "4.4.0",
     "repoUrl": "...",
     "downloadUrl": "...",        // direct .zip — share with Claude Desktop / Claude.ai users
     "releaseNotesUrl": "..."     // GitHub release page — share when user asks "what changed?"
@@ -171,7 +171,21 @@ It returns a single payload with everything you need:
     "disabled": number,          // explicitly disabled (admin/billing)
     "withIssues": number         // = requiresReauth + disabled  (kept for v2 compat)
   },
-  "organization": { "id": string, "timezone": string },
+  "organization": {
+    "id": string,
+    "timezone": string,          // the team's time zone (Settings → Preferences)
+    "nowLocal": "2027-01-15T09:00",  // current date and time in the team's time zone
+    "today": "2027-01-15",
+    "weekday": string            // today's weekday, in the team's language
+  },
+  "scheduling": {
+    "format": "YYYY-MM-DDTHH:mm",
+    "rule": string,
+    "immediate": string,
+    "days": [                    // the next 14 days in the team's time zone
+      { "date": "2027-01-15", "weekday": string, "relative": "today" | "tomorrow" | null }
+    ]
+  },
   "features": {
     "img2vid": true,
     "veoR2V": false,
@@ -314,7 +328,7 @@ If after analysis no pattern works, regenerate the image with an explicit *"leav
 | **`POSTZEE_LIST_CREDIT_PACKAGES`** | The 5 one-time credit packs (eternal, never expire) |
 | **`POSTZEE_LIST_MODELS_DETAILED`** | Capability matrix — durations, resolutions, audio, params, cost tier (no absolute price) |
 | **`POSTZEE_LIST_PLATFORM_SPECS`** | Per-platform specs (aspect ratios, max slides, captions limits, etc.) |
-| **`POSTZEE_GET_BEST_POSTING_TIMES`** | Best windows per channel, in the org's timezone |
+| **`POSTZEE_GET_BEST_POSTING_TIMES`** | Best windows per channel, in the team's time zone — use each window's `nextLocal` as the schedule date |
 | **`POSTZEE_ESTIMATE_GENERATION_COST`** | Estimated **credits** for a generation — single source of truth for cost |
 | **`POSTZEE_VALIDATE_GENERATION`** | Pre-flight: params valid? credits enough? storage ok? plan permits? |
 | `POSTZEE_LIST_CHANNELS` | Connected social accounts |
@@ -335,6 +349,9 @@ If after analysis no pattern works, regenerate the image with an explicit *"leav
 | `POSTZEE_LIST_HEYGEN_VOICES` | Available HeyGen voices |
 | `POSTZEE_CHECK_JOB` | Poll generation status |
 | `POSTZEE_CREATE_POST` | Publish or schedule a post. v3.7: accepts `settings` for per-platform customization (story vs feed on IG, TikTok privacy/duet/music, YouTube tags, Instagram Trial Reels, etc.). See `reference/platform-settings.md`. |
+| `POSTZEE_LIST_POSTS` | The team's posts by date: upcoming by default, or one team day (`day`) / a range (`from`, `to`), by channel or state. Use it to find a post the user wants to check or delete. Show `scheduledFor.local`. |
+| `POSTZEE_DELETE_POST` | Delete a scheduled post, draft or failed post on every channel of that send (or only `channelId`); stops a recurring post. Only after the user confirms. A post already live on a network is never deleted there: `removeFromCalendarOnly: true` only removes it from Postzee, and only if the user agrees. Then tell the user which channels and time were removed. |
+| `POSTZEE_SET_TEAM_TIMEZONE` | Team admins only: change the team's time zone. Returns a preview first; applies only with the confirmation it returns, after the user agrees (§12.1). |
 | `POSTZEE_GET_TRIAL_REEL_RESULTS` | Results of an Instagram Trial Reel (views, reach, shares, watch time, skip rate at 1h/6h/24h/48h/72h/7d) + comparison + share link. Sharing with followers is done by the user in the Instagram app. See `reference/platform-settings.md` §2.6. |
 | `POSTZEE_MARK_TRIAL_SHARED` | Record that the user already shared a Trial Reel with followers in the Instagram app (only after they confirm). |
 
@@ -855,7 +872,7 @@ for (const slide of remainingSlides) {
 }
 ```
 
-Why: APPEND computes `nextOrder = MAX(orderInGroup) + 1` against the live group. Two concurrent appends both read the same `MAX`, both target the same `nextOrder`, and the loser's render is discarded by the de-dup. Postzee now serialises this server-side with a per-group Redis lock — concurrent calls return `Carousel busy, retry` instead of corrupting state — but the right answer is: **don't issue concurrent appends in the first place**.
+Why: APPEND computes `nextOrder = MAX(orderInGroup) + 1` against the live group. Two concurrent appends both read the same `MAX`, both target the same `nextOrder`, and the loser's render is discarded by the de-dup. Postzee now handles one change per carousel at a time — concurrent calls return `Carousel busy, retry` instead of corrupting state — but the right answer is: **don't issue concurrent appends in the first place**.
 
 Mutations on **different** `mediaGroupId`s parallelise normally. The rule is only "one in-flight per group".
 
@@ -1114,13 +1131,26 @@ For subtitles (Whisper, WhisperX, ASS karaoke styles, burn-in), see `reference/s
 3. List channels: `POSTZEE_LIST_CHANNELS`. Use each channel's `actionRequired`/`actionMessage`/`actionUrl` for accurate user-facing instructions. Only post to channels where `canPostNow === true`.
 4. Adjust copy per platform (§9).
 5. Call `POSTZEE_CREATE_POST` once per channel:
-   - `type: "now"` — publish immediately (date is ignored)
-   - `type: "schedule"` — **date is REQUIRED** (UTC ISO format like `"2026-04-24T15:00:00Z"`). Convert from user's timezone (`context.organization.timezone`) to UTC before sending. **Without `date`, the call returns `error: "date_required"`.**
-   - `type: "draft"` — save for later (date optional)
+   - `type: "now"` — publish immediately (no `date`). Use this whenever the user says "post now", "publish it", "agora".
+   - `type: "schedule"` — **date is REQUIRED**, written as described in §12.1 (e.g. `"2027-01-15T09:00"`). **Without `date`, the call returns `error: "date_required"`.**
+   - `type: "draft"` — save for later (no date needed)
    - `mediaUrls` — generated URLs **in correct display order** (critical for carousels)
    - `text` — the caption (note: parameter is `text`, not `caption`)
+6. **Read the date back.** A scheduled post's response carries `scheduledFor.dateLabel` (e.g. "sexta-feira, 15/01/2027 às 09:00"). Tell the user exactly that label so they can confirm the day and time. If the response has no `scheduledFor` (older server), read back the day and time you sent.
 
-For best schedule times, call `POSTZEE_GET_BEST_POSTING_TIMES` and convert each `{time, timezone, nextDateLocal}` window into a UTC ISO string for `date`.
+### 12.1 Schedule dates — Hard Rule
+
+**The schedule date is the date and time exactly as the user said it, in the team's time zone.**
+
+- Format: `YYYY-MM-DDTHH:mm` — for example `"2027-01-15T09:00"`. No `Z`, no offset, no seconds needed.
+- Never convert time zones. If the user says "9am", send `09:00`. Postzee places it in the team's time zone (`organization.timezone`).
+- Never use your own clock and never work out weekdays yourself. Your clock and calendar may be wrong or in another zone.
+- For "today", "tomorrow", "Friday", "next Monday", "on the 15th": take the date from `scheduling.days` (each entry has `date`, `weekday`, `relative`) and `organization.today` / `organization.nowLocal` in `POSTZEE_GET_CONTEXT`. Re-fetch the context if the session is long or the day may have changed.
+- **If `scheduling.days` or `organization.nowLocal` is missing from the context**, do not guess: tell the user the exact date you are about to use (e.g. "Friday, 15/01/2027 at 09:00 — correct?") and wait for their confirmation before scheduling.
+- If the user gives a day but no time (or a time but no clear day), ask for the missing part.
+- "Now" / "right away" → `type: "now"`, never a schedule with the current time.
+- Best times: call `POSTZEE_GET_BEST_POSTING_TIMES` and use the chosen window's `nextLocal` as `date`, unchanged. Its `nextDateLabel` is the text to show the user. If a window has no `nextLocal` (older server), combine its `nextDateLocal` and `time` into `YYYY-MM-DDTHH:mm`, make sure it is still ahead of the team's current time, and confirm that exact date with the user before scheduling.
+- The team's time zone lives in **Settings → Preferences** on postzee.app. Only team admins can change it. If the user says the times look shifted, show them the current zone (`organization.timezone`) and point them there. Admins can also ask you to change it: `POSTZEE_SET_TEAM_TIMEZONE` first returns a preview of what happens to already scheduled posts, and applies only after the user confirms that preview. If that tool is not in your tool list, the change is made in Settings → Preferences. Never change the time zone on your own initiative.
 
 ---
 
@@ -1236,8 +1266,13 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `error` code | Source tool | Action |
 |--------------|-------------|--------|
 | `subscription_required` | `POSTZEE_CREATE_POST` | FREE plan or post-cap reached. CTA upgrade (live values via `POSTZEE_LIST_PLANS`) + offer file delivery as fallback. |
-| `date_required` | `POSTZEE_CREATE_POST` | User asked schedule without a date. Compute it (best times + user's timezone) and retry. |
-| `invalid_date` | `POSTZEE_CREATE_POST` | Re-format the date as UTC ISO and retry. |
+| `date_required` | `POSTZEE_CREATE_POST` | Schedule without a date. Ask the user for the day and time (or offer a `nextLocal` from `POSTZEE_GET_BEST_POSTING_TIMES`), then retry (§12.1). |
+| `date_in_past` | `POSTZEE_CREATE_POST` | That time has already passed in the team's time zone. Tell the user the current team time from `nowLocal` in the response and ask for a new time, or offer `type: "now"`. Never move the date on your own. |
+| `z_ambiguous` | `POSTZEE_CREATE_POST` | The date was sent with a `Z`, so it can be read two ways. Show the user the two options (`asTeamLocal.dateLabel` and `asUtc.dateLabel`), let them pick, then resend the chosen option's `local` value **without** `Z`. Never pick for them. |
+| `invalid_date` / `date_only_not_allowed` | `POSTZEE_CREATE_POST` | The date is not a full day and time. Ask the user for both, then send `YYYY-MM-DDTHH:mm` (§12.1). |
+| `date_too_far` | `POSTZEE_CREATE_POST` | The date is too far in the future. Ask the user for a closer date and time. |
+| `team_timezone_changing` | `POSTZEE_CREATE_POST` | An admin is changing the team's time zone right now. Wait a few seconds and try once more with the same date. |
+| `team_timezone_invalid` | `POSTZEE_CREATE_POST` | The team's time zone needs attention. Tell the user an admin can set it in Settings → Preferences on postzee.app. |
 | `unsupported_model` | any GENERATE tool | Model temporarily unavailable. Inspect `suggestions[]` in the response and pick one. |
 | `unknown_model` | any GENERATE tool | Model id doesn't exist. Inspect `suggestions[]` in the response and pick one (or call `POSTZEE_LIST_MODELS_DETAILED`). |
 | `wrong_type` | any GENERATE tool | You passed an image model to GENERATE_VIDEO (or vice versa). Re-pick from `POSTZEE_LIST_MODELS_DETAILED({type: "..."})`. |
@@ -1251,6 +1286,9 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `organization_not_found` | any tool | Likely auth/MCP misconfiguration — tell user to verify their MCP URL. |
 | `generation_failed` | `POSTZEE_GENERATE_*` | Different model OR simpler prompt OR shorter duration. Re-validate with `POSTZEE_VALIDATE_GENERATION`. |
 | `TRIAL_*` (e.g. `TRIAL_INVALID_MEDIA`, `TRIAL_REELS_DISABLED`) | `POSTZEE_CREATE_POST` | Trial Reel rules not met (one video, post_type post, no collaborators / first comment / repeat) or not available for the account. Explain in plain words; offer a regular Reel instead. See `reference/platform-settings.md` §2.6. |
+| `post_not_found` | `POSTZEE_DELETE_POST`, `POSTZEE_GET_POST` | No post with that id in this team. Find it with `POSTZEE_LIST_POSTS`. |
+| `post_published` | `POSTZEE_DELETE_POST` | It is already live on the network (`publishedChannels`). Postzee cannot delete it there. Ask the user: remove it from the Postzee calendar only (`removeFromCalendarOnly: true`), delete only the channels not yet published (`channelId`), or keep it. |
+| `post_publishing` | `POSTZEE_DELETE_POST` | It is being published right now. Wait a minute, check it with `POSTZEE_GET_POST`, then decide with the user. |
 | `post_failed` | `POSTZEE_CREATE_POST` | Network/provider issue. Retry once; if persists, surface the `message` and ask user to check the channel. |
 | `valid: false` (validation) | `POSTZEE_VALIDATE_GENERATION` | Inspect `errors[]` (e.g. duration not allowed, model unsupported, plan blocks AI). Fix params and re-validate. |
 | `willExceedBalance: true` (validation) | `POSTZEE_VALIDATE_GENERATION` | CTA the right credit pack from `POSTZEE_LIST_CREDIT_PACKAGES`. |
@@ -1307,6 +1345,7 @@ For polling: `POSTZEE_CHECK_JOB` may take 10-60s for images, 30-180s for videos,
 - **Check capability before promising** — read `ctx.plan.canPost` / `canUseAi` before committing the user to a flow they can't finish (§2.2)
 - **Upload user-provided images via `POSTZEE_UPLOAD_MEDIA`** — never ask the user to host them elsewhere (§5)
 - **Speak product, not implementation** — describe outcomes, not mechanisms (§0 Voice)
+- **Schedule in the team's time, as the user said it** — `YYYY-MM-DDTHH:mm`, no conversion, dates from `scheduling.days`; read `scheduledFor.dateLabel` back (§12.1)
 - **No prices in dollars to the user** — show credits ("isso vai custar 600 créditos"), never USD
 - **Never invent durations, resolutions, or models** — always source from `POSTZEE_LIST_MODELS_DETAILED`
 - **Validate before generating** — use `POSTZEE_VALIDATE_GENERATION` to avoid wasted credits

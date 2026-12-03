@@ -75,7 +75,7 @@ Run all "generate-only" checks first. THEN add:
 
 ### Intent: "schedule"
 
-Same as "generate-and-post" + ensure date is in the future (server uses UTC; convert from `context.organization.timezone`).
+Same as "generate-and-post". The date is the day and time the user said, in the team's time zone (`YYYY-MM-DDTHH:mm`, no conversion). Take "today", "tomorrow" or a weekday from `scheduling.days` in the context, never from your own clock, and compare against `organization.nowLocal` to make sure it is still ahead. See SKILL.md §12.1.
 
 ---
 

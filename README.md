@@ -4,9 +4,17 @@ The most complete AI agent skill for social media production. Turns your agent i
 
 All work goes through the **Postzee MCP HTTP** server. The skill never calls the REST API directly.
 
-**Current version:** `4.2.1` · **Compatible with:** Claude Code, Claude Desktop, Claude Web, OpenClaw, Hermes Agent.
+**Current version:** `4.4.0` · **Compatible with:** Claude Code, Claude Desktop, Claude Web, OpenClaw, Hermes Agent.
 
 ---
+
+## What's new in v4.4.0 — Scheduling in the team's time zone
+
+- Schedule dates are the day and time exactly as the user says them, in the team's time zone (`YYYY-MM-DDTHH:mm`). The agent never converts time zones and never relies on its own clock (`SKILL.md` §12.1).
+- "Today", "tomorrow", "Friday", "next Monday" come from the calendar Postzee returns in `POSTZEE_GET_CONTEXT` (`scheduling.days`). If that calendar is not available, the agent confirms the exact date with you first.
+- After scheduling, the agent reads back the day and time Postzee saved (`scheduledFor.dateLabel`).
+- Clear handling for past times, ambiguous times and incomplete dates (`SKILL.md` §15).
+- The team's time zone lives in Settings → Preferences; only admins change it.
 
 ## What's new in v4.0.0 — Render-direct workflow + cost / capability / voice hard rules
 
@@ -113,7 +121,7 @@ Carousels go through the full editorial discipline:
 - Carousel posting in correct order (`mediaUrls` array, MediaGroup-backed)
 - Per-platform caption optimization (length, hashtag conventions, hooks)
 - Per-platform settings (Instagram story vs feed, TikTok privacy, YouTube visibility, etc.) via `POSTZEE_CREATE_POST` `settings` field
-- Schedule (with timezone-aware best times) or post immediately
+- Schedule in the team's time zone, exactly as you say it ("Friday 9am"), with best times and a read-back of the scheduled day and time; or post immediately
 - **Subscription-gated** — FREE plan blocked at MCP level (no surprise paywalls)
 
 ---
@@ -168,7 +176,7 @@ The skill talks to the Postzee backend exclusively through these MCP tools:
 | `POSTZEE_LIST_VIDEO_MODELS` | Video-model catalog |
 | `POSTZEE_LIST_PLATFORM_SPECS` | Per-platform aspect ratios, max slides, captions limits |
 | `POSTZEE_LIST_HEYGEN_AVATARS` / `_VOICES` | HeyGen catalog |
-| `POSTZEE_GET_BEST_POSTING_TIMES` | Best windows per channel in the org's timezone |
+| `POSTZEE_GET_BEST_POSTING_TIMES` | Best windows per channel in the team's time zone (`nextLocal` is ready to use as the schedule date) |
 | `POSTZEE_ESTIMATE_GENERATION_COST` | Cost in credits — single source of truth |
 | `POSTZEE_VALIDATE_GENERATION` | Pre-flight: params valid? credits enough? plan permits? |
 | `POSTZEE_LIST_CHANNELS` | Connected social accounts |
@@ -185,6 +193,7 @@ The skill talks to the Postzee backend exclusively through these MCP tools:
 | `POSTZEE_LIST_MEDIA` | List the org's media library |
 | `POSTZEE_UPLOAD_MEDIA` | Import an external URL into Postzee's CDN |
 | `POSTZEE_CREATE_POST` | Publish or schedule (subscription-gated server-side) |
+| `POSTZEE_SET_TEAM_TIMEZONE` | Team admins only: change the team's time zone (preview first, applies after confirmation) |
 
 ---
 

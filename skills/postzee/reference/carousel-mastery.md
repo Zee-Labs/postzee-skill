@@ -1529,7 +1529,7 @@ const mediaGroupId = result.mediaGroupId;
 // Then publish:
 await POSTZEE_CREATE_POST({
   type: "schedule",
-  date: "2026-05-12T13:00:00Z",
+  date: "2026-05-12T10:00",   // team's local time, as the user said it — no Z, no conversion (SKILL.md §12.1)
   channelId: "<from POSTZEE_LIST_CHANNELS>",
   text: "[caption with hook in first 125 chars + 3-5 hashtags]",
   mediaUrls: result.mediaUrls,
