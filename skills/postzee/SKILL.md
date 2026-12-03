@@ -1148,7 +1148,7 @@ For subtitles (Whisper, WhisperX, ASS karaoke styles, burn-in), see `reference/s
 - If the user gives a day but no time (or a time but no clear day), ask for the missing part.
 - "Now" / "right away" → `type: "now"`, never a schedule with the current time.
 - Best times: call `POSTZEE_GET_BEST_POSTING_TIMES` and use the chosen window's `nextLocal` as `date`, unchanged. Its `nextDateLabel` is the text to show the user. If a window has no `nextLocal` (older server), combine its `nextDateLocal` and `time` into `YYYY-MM-DDTHH:mm`, make sure it is still ahead of the team's current time, and confirm that exact date with the user before scheduling.
-- The team's time zone lives in **Settings → Preferences** on postzee.app. Only team admins can change it. If the user says the times look shifted, show them the current zone (`organization.timezone`) and point them there. Admins can also ask you to change it: `POSTZEE_SET_TEAM_TIMEZONE` first returns a preview of what happens to already scheduled posts, and applies only after the user confirms that preview. Never change the time zone on your own initiative.
+- The team's time zone lives in **Settings → Preferences** on postzee.app. Only team admins can change it. If the user says the times look shifted, show them the current zone (`organization.timezone`) and point them there. Admins can also ask you to change it: `POSTZEE_SET_TEAM_TIMEZONE` first returns a preview of what happens to already scheduled posts, and applies only after the user confirms that preview. If that tool is not in your tool list, the change is made in Settings → Preferences. Never change the time zone on your own initiative.
 
 ---
 
