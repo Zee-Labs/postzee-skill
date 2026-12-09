@@ -183,6 +183,9 @@ Before surfacing, the agent runs the headline engine `carousel-headline-engine.m
 1. User provided a photo URL?
    → Yes: use as-is. Pass through editorial-design.md §8 grading 
      in the prompt for AI-generated overlays (e.g. logo).
+   → The photo needs editing (new background, product placed in
+     a scene, same person in a new setting)? Generate with Nano
+     Banana 3 and the photo as reference (smart-routing.md §3.1).
 
 2. POSTZEE_GENERATE_IMAGE is needed?
    → 🔒 Gate first (SKILL.md §2.3): propose prompt + model + cost,

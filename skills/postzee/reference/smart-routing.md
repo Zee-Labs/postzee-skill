@@ -43,7 +43,7 @@ Always log the four decisions mentally before calling `POSTZEE_GENERATE_*`. If y
 6. If multiple candidates → **ASK THE USER** with up to 3 options. Never guess.
 7. If no candidate → tell the user the model isn't available + show the 3 closest from suggestions.
 
-**Honor the override even when subóptimo.** If the user picks `nano-banana` for a single text-heavy poster image, you may briefly note "Nano Banana isn't optimized for text-in-image — want me to use Ideogram V3 Turbo instead, or stick with Nano Banana?" — but **respect their final answer**. (For carousels with text, prefer `POSTZEE_RENDER_CAROUSEL` — the question doesn't even arise.)
+**Honor the override even when subóptimo.** If the user picks `nano-banana` for a single text-heavy poster image, you may briefly note "Nano Banana isn't optimized for text-in-image — want me to use Ideogram V3 Turbo instead, or stick with Nano Banana?" — but **respect their final answer**. Nano Banana 3 is the exception in its family: it renders short text that belongs to the scene well (see SKILL.md §2.4). (For carousels with text, prefer `POSTZEE_RENDER_CAROUSEL` — the question doesn't even arise.)
 
 ---
 
@@ -73,6 +73,10 @@ When override and quality signal are both absent, pick the family by what they'r
 |-------------|----------------|-----|
 | Carousel slide / poster / infographic (text-heavy) | `ideogram-v3` | Best in-image text rendering |
 | Photoreal photo / lifestyle / product shot | `nano-banana` | Sweet spot quality/price for photoreal |
+| Edit a photo with references / keep a product or person consistent | `nano-banana-3` | Up to 8 reference images, precise edits |
+| Short text that is part of the scene (sign, label, package), any language | `nano-banana-3` | Renders short in-scene text accurately, in any language (SKILL.md §2.4 exception) |
+| Banner or strip: `4:1`, `8:1`, `1:4`, `1:8` | `nano-banana-3` | The only model with these ratios |
+| Print, large screen, "in 4K" | `nano-banana-3-4k` | Sells a true 4K tier |
 | Illustration / digital art | `recraft-v4` | Modern illustration champion |
 | Logo / icon / vector / SVG | `recraft-v4` (vector tier) | Only modern path to vector output |
 | Mixed text + complex visual | `gpt-image-2` | Versatile for hybrid content |
@@ -92,6 +96,33 @@ quality signal present?  → escalate / descend per §2 within the SAME family
 ```
 
 The `agenticDefault` and `agenticDefaultFree` flags come from `POSTZEE_LIST_MODELS_DETAILED`. Trust them. Don't override based on intuition.
+
+### 3.1 Nano Banana 3 — when to pick it, and at which resolution
+
+Nano Banana 3 is the newest model of the `nano-banana` family. It is **not** an automatic default (no `agenticDefault` flag): pick it when the request matches one of its strengths.
+
+| Situation | Pick | Why |
+|-----------|------|-----|
+| Everyday photoreal post, no references, no special format | `nano-banana-2` (or the FREE default) | Cheaper, and good enough for a feed photo |
+| Premium editorial photography, no references | `nano-banana-pro` | Highest photoreal polish of the family |
+| Edit with 1-8 references (product on a new background, same person in a new scene, logo placed on an object) | `nano-banana-3` | Precise edits, keeps products and characters consistent |
+| Short in-scene text, including non-Latin alphabets | `nano-banana-3` | Renders short text accurately in any language |
+| Product shot that must stay faithful to the real product | `nano-banana-3` + the product photo as reference | Keeps shape, color and label |
+| Banner / strip ratio, or output for print and large screens | `nano-banana-3` at 4K when the use is print | Only model with these ratios; sells a 4K tier |
+| Headline, caption or body copy on a cover, slide or post | **None** — HTML + render | SKILL.md §2.4 still applies |
+
+**Resolution (one id per tier, or the `resolution` param):**
+
+| Signal | Resolution | Pass |
+|--------|------------|------|
+| No signal, draft, test, iteration | 1K | `nano-banana-3` |
+| "quality", "publish", ads, thumbnails | 2K | `nano-banana-3-2k` (or `resolution: "2K"`) |
+| "4K", "print", "billboard", "large screen", "final master" | 4K | `nano-banana-3-4k` (or `resolution: "4K"`) |
+
+- Through Postzee MCP the default is 1K. (In the Postzee app the creator starts at 2K, so a user may expect 2K sharpness: if they compare with what they made in the app, offer 2K.)
+- 4K costs about 3× the 1K tier; the aspect ratio doesn't change the price. Never use 4K for previews, iterations or batches. Approve the concept at 1K, then generate the final at 2K or 4K with the same prompt and references (the new image will be close, not pixel-identical).
+- Each reference image adds a small cost. Send only the references that matter, imported first with `POSTZEE_UPLOAD_MEDIA`.
+- Quote the price only from `POSTZEE_ESTIMATE_GENERATION_COST` with the same `model`, `resolution`, `aspectRatio` and `imageUrls` you'll generate with.
 
 ---
 
@@ -117,6 +148,17 @@ platform == bluesky                         → 1:1
 ```
 
 **Verify support** in the chosen model's `aspectRatios` (from `POSTZEE_LIST_MODELS_DETAILED`). If the ideal aspect isn't supported, fall back to `1:1` (always supported) and note it briefly to the user.
+
+**Banners and strips (extreme ratios).** Only Nano Banana 3 offers them, so a banner request routes to Nano Banana 3 — never fall back to `1:1` or crop a square:
+
+```
+website / LinkedIn banner, email header   → 4:1
+slim web strip, ticker, wide header       → 8:1
+side banner, tall display, vertical strip → 1:4
+very tall strip, skyscraper display       → 1:8
+```
+
+These are not feed formats: social feeds crop them. Deliver the file (header, website, email, display) and, for a feed post, generate a separate image at the platform ratio. Keep important content away from the far ends of an `8:1` or `1:8` image, where layouts tend to crop. There is no "auto" ratio: always send one.
 
 `POSTZEE_LIST_PLATFORM_SPECS` is the live source of truth — call it when stakes are high.
 
@@ -165,7 +207,7 @@ platform == bluesky                         → 1:1
 > "Crie usando nano banana"
 
 - Override? Yes — `nano-banana` family
-- Disambiguation: 3 entries (`nano-banana`, `nano-banana-2`, `nano-banana-pro`). Default to `popular: true` → `nano-banana-2`
+- Disambiguation: several entries (`nano-banana`, `nano-banana-2`, `nano-banana-2.1`, `nano-banana-3` with its `-2k` / `-4k` tiers, `nano-banana-pro`). Default to `popular: true` → `nano-banana-2`. If the user said "Nano Banana 3", that's an exact match → `nano-banana-3` (1K unless a quality signal says otherwise)
 - Platform unstated → ask once (or assume IG → 4:5 if context implies)
 - **Decision:** `model: 'nano-banana-2'`
 
@@ -191,6 +233,17 @@ platform == bluesky                         → 1:1
 - Tier `premium` → `nano-banana-pro`
 - Platform LinkedIn feed → 1:1
 - **Decision:** `model: 'nano-banana-pro'`, `aspectRatio: '1:1'`
+
+### E2) Product banner with a reference, for print
+
+> "Faz um banner 4:1 em 4K do meu perfume pra imprimir, usa essa foto do frasco"
+
+- Override? No
+- Quality signal? "4K" + "imprimir" → 4K
+- Content type? Product edit with a reference + banner ratio → `nano-banana-3` (§3.1)
+- Upload the bottle photo with `POSTZEE_UPLOAD_MEDIA`, pass it in `imageUrls`
+- Estimate with the same `model`, `resolution`, `aspectRatio` and `imageUrls`
+- **Decision:** `model: 'nano-banana-3-4k'` (or `nano-banana-3` + `resolution: '4K'`), `aspectRatio: '4:1'`
 
 ### F) Vector logo
 

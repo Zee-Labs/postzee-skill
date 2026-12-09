@@ -3,7 +3,7 @@ name: postzee
 description: World-class creative director, copywriter, video producer and social media manager powered by Postzee. Generate AI images/carousels/videos and post to 30+ social networks. Use when the user wants to create AI media, carousels, multi-scene videos, talking-head videos, or schedule social posts.
 user-invocable: true
 metadata: {"primaryEnv": "POSTZEE_MCP_URL", "emoji": "🎬"}
-version: 4.3.1
+version: 4.3.2
 ---
 
 # Postzee — World-Class AI Social Media Studio
@@ -68,12 +68,12 @@ The same rule applies to any intermediate technical output: don't dump raw compo
 
 ## 1. Skill Version Check (run on every new session)
 
-This skill ships pinned to a version (`4.3.1` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
+This skill ships pinned to a version (`4.3.2` in this file). Postzee MCP returns the **currently published** version on every `POSTZEE_GET_CONTEXT` call.
 
 **Protocol:**
 
 1. **First message of any session** — call `POSTZEE_GET_CONTEXT` (you would do this anyway for plan/credit awareness, see §2).
-2. Compare `skill.currentVersion` from the response to your installed version (`4.3.1`).
+2. Compare `skill.currentVersion` from the response to your installed version (`4.3.2`).
 3. If they differ:
    - **Tell the user once**, in their language, briefly. Use the update path that matches their client. The MCP response now includes `skill.downloadUrl` (direct ZIP) and `skill.releaseNotesUrl` (release notes) — share those when relevant:
      - **Claude Code:** `gh skill update postzee`
@@ -134,7 +134,7 @@ It returns a single payload with everything you need:
 ```json
 {
   "skill": {
-    "currentVersion": "4.3.1",
+    "currentVersion": "4.3.2",
     "repoUrl": "...",
     "downloadUrl": "...",        // direct .zip — share with Claude Desktop / Claude.ai users
     "releaseNotesUrl": "..."     // GitHub release page — share when user asks "what changed?"
@@ -273,6 +273,8 @@ This gate applies to **every** image generation, including replacements ("gera d
 > ✅ Prompt: *"Cinematic portrait of a young woman, side lighting, calm upper-left zone with smooth gradient, editorial photo, vertical 1024×1536"* → HTML overlays the headline in the calm zone.
 
 If the user explicitly asks for "text baked into the image" (rare, e.g. they want a stylized hand-lettered piece as art, not as a cover), warn them once that letters will likely be malformed, then proceed only on confirmation.
+
+**Exception: text that belongs to the scene.** When the words are part of the photo itself (a shop sign, a product label or package, a T-shirt print, a chalkboard menu, a mockup) and the user explicitly wants them inside the image, use **Nano Banana 3**: it renders short text well, in any language and alphabet. Keep the text short (a few words), write it in the prompt in quotes exactly as it must appear, and check the result before showing it as final. This exception never covers headlines, captions or body copy on covers, slides and posts: those still go through HTML + render.
 
 ### 2.5 Image-zone analysis — Hard Rule
 
@@ -1147,8 +1149,8 @@ Before any `POSTZEE_GENERATE_*` call, mentally verify (or use `POSTZEE_VALIDATE_
 - [ ] Storage not at limit
 - [ ] Model **exists in `POSTZEE_LIST_MODELS_DETAILED`** — never invent a modelId. The MCP exposes tier-specific ids directly (e.g. `ideogram-v3-turbo`, `sora-2-t2v-pro-1080p`)
 - [ ] Duration is in the model's `durations` array (or null = N/A)
-- [ ] Resolution is in the model's `resolutions` array
-- [ ] Aspect ratio is in the model's `aspectRatios`
+- [ ] Resolution is in the model's `resolutions` array (video: `720p`, `1080p`…; Nano Banana 3: `1K`, `2K`, `4K`)
+- [ ] Aspect ratio is in the model's `aspectRatios` (banner and strip ratios `4:1`, `8:1`, `1:4`, `1:8` exist only on Nano Banana 3)
 - [ ] Audio capability matches user's need (don't pick Luma if they want sound)
 - [ ] Lip-sync if dialogue is required (Sora 2, Veo 3.1, HeyGen only)
 - [ ] I2V model has imageUrl provided
@@ -1193,6 +1195,11 @@ The MCP exposes each tier as a real model id you can pass directly. Examples:
 | GPT Image 2 premium | `gpt-image-2-high` | |
 | Recraft vector / SVG output | `recraft-v4-vector` | Vector tier of Recraft V4. ⚠️ SVG/vector output **cannot be attached to a post or imported** — the media pipeline only accepts JPEG/PNG/WebP/GIF/MP4/MOV/WebM. Use this only when the user wants a vector file to download, never as post media. For a postable graphic, generate a raster (PNG) model or use `POSTZEE_RENDER_IMAGE`. |
 | Sora 2 Pro 1080p | `sora-2-t2v-pro-1080p` | Or `i2v` for image-to-video |
+| Nano Banana 3, 1K | `nano-banana-3` | Tests, drafts, quick posts |
+| Nano Banana 3, 2K | `nano-banana-3-2k` | Sharp posts, ads, thumbnails |
+| Nano Banana 3, 4K | `nano-banana-3-4k` | Print, large screens, final publication. Costs about 3× the 1K tier |
+
+**Nano Banana 3 resolution.** Each id carries its resolution, and you can also send `resolution: "1K" | "2K" | "4K"` explicitly; an explicit `resolution` wins over the id. Omitted = the id's tier (`nano-banana-3` = 1K). Pass the same `model` + `resolution` to `POSTZEE_ESTIMATE_GENERATION_COST` before quoting a price: the answer echoes the `resolution` it priced, and each reference image adds a small cost on top. There is no "auto" ratio and no resolution above 4K.
 
 The MCP translates virtual ids to the backend's base model + params automatically. If you pick a model that isn't available, the MCP returns `unknown_model` with up to 3 suggestions — use one of those.
 
@@ -1241,6 +1248,8 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `unsupported_model` | any GENERATE tool | Model temporarily unavailable. Inspect `suggestions[]` in the response and pick one. |
 | `unknown_model` | any GENERATE tool | Model id doesn't exist. Inspect `suggestions[]` in the response and pick one (or call `POSTZEE_LIST_MODELS_DETAILED`). |
 | `wrong_type` | any GENERATE tool | You passed an image model to GENERATE_VIDEO (or vice versa). Re-pick from `POSTZEE_LIST_MODELS_DETAILED({type: "..."})`. |
+| `invalid_resolution` | `POSTZEE_ESTIMATE_GENERATION_COST` | The model doesn't offer that resolution (e.g. `8K` on Nano Banana 3). Pick one from `allowed` (`1K`, `2K`, `4K`) and estimate again. The same mistake in `POSTZEE_GENERATE_IMAGE` is refused before any charge, as `generation_failed` with a "Resolution … is not available" message. |
+| `invalid_aspect_ratio` | `POSTZEE_ESTIMATE_GENERATION_COST` | The image model doesn't offer that ratio (e.g. a `4:1` banner on a model other than Nano Banana 3). Pick one from `allowed`, or switch to Nano Banana 3 for a banner. `POSTZEE_GENERATE_IMAGE` refuses it before any charge, as `generation_failed`. |
 | `blocked_url` | `POSTZEE_UPLOAD_MEDIA` | URL is malformed, uses a forbidden scheme, or points at a private/loopback/cloud-metadata host. Ask the user for a public http/https URL. |
 | `unsupported_type` | `POSTZEE_UPLOAD_MEDIA` | The downloaded bytes aren't one of the exact supported formats — **JPEG, PNG, WebP, GIF, MP4, MOV, WebM**. (v4.2 validates the real file bytes, not just the header, so `image/svg+xml`, `image/avif`, `image/heic`, PDF, and HTML are all rejected even if the URL's Content-Type claims otherwise.) Don't retry with the same URL — ask the user for a JPG/PNG/MP4. |
 | `size_limit_exceeded` | `POSTZEE_UPLOAD_MEDIA` | File is larger than 50 MB. Ask the user for a smaller version. |
@@ -1252,7 +1261,7 @@ All write/generate tools return a JSON object with `success: boolean`, and on fa
 | `generation_failed` | `POSTZEE_GENERATE_*` | Different model OR simpler prompt OR shorter duration. Re-validate with `POSTZEE_VALIDATE_GENERATION`. |
 | `TRIAL_*` (e.g. `TRIAL_INVALID_MEDIA`, `TRIAL_REELS_DISABLED`) | `POSTZEE_CREATE_POST` | Trial Reel rules not met (one video, post_type post, no collaborators / first comment / repeat) or not available for the account. Explain in plain words; offer a regular Reel instead. See `reference/platform-settings.md` §2.6. |
 | `post_failed` | `POSTZEE_CREATE_POST` | Network/provider issue. Retry once; if persists, surface the `message` and ask user to check the channel. |
-| `valid: false` (validation) | `POSTZEE_VALIDATE_GENERATION` | Inspect `errors[]` (e.g. duration not allowed, model unsupported, plan blocks AI). Fix params and re-validate. |
+| `valid: false` (validation) | `POSTZEE_VALIDATE_GENERATION` | Inspect `errors[]` (e.g. duration not allowed, model unsupported, plan blocks AI, resolution or aspect ratio the model doesn't offer). Fix params and re-validate. |
 | `willExceedBalance: true` (validation) | `POSTZEE_VALIDATE_GENERATION` | CTA the right credit pack from `POSTZEE_LIST_CREDIT_PACKAGES`. |
 | `not_found` | `POSTZEE_CHECK_JOB` | The job id doesn't exist for this org. Re-check the id. |
 | `Carousel busy with another concurrent mutation` | `POSTZEE_REPLACE_CAROUSEL_SLIDE`, `POSTZEE_APPEND_CAROUSEL_SLIDE` | A previous mutation on the same `mediaGroupId` is still in flight (Postzee serialises per group). Wait 2-3 seconds, retry **once**. If it persists, surface the error and ask the user. |

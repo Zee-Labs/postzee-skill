@@ -4,7 +4,16 @@ The most complete AI agent skill for social media production. Turns your agent i
 
 All work goes through the **Postzee MCP HTTP** server. The skill never calls the REST API directly.
 
-**Current version:** `4.2.1` · **Compatible with:** Claude Code, Claude Desktop, Claude Web, OpenClaw, Hermes Agent.
+**Current version:** `4.3.2` · **Compatible with:** Claude Code, Claude Desktop, Claude Web, OpenClaw, Hermes Agent.
+
+---
+
+## What's new in v4.3.2 — Nano Banana 3
+
+- **Nano Banana 3** joins the image catalog: precise edits with up to 8 reference images, consistent products and characters, and short in-scene text in any language.
+- **Resolution tiers:** 1K, 2K and 4K, as the ids `nano-banana-3`, `nano-banana-3-2k` and `nano-banana-3-4k` or with the `resolution` param (an explicit value wins over the id). The agent drafts at 1K and saves 4K for print and final masters.
+- **Banner and strip ratios** `4:1`, `8:1`, `1:4` and `1:8`, available only on Nano Banana 3.
+- Prices always come live from `POSTZEE_ESTIMATE_GENERATION_COST` (each reference image adds a small cost); an unknown resolution or ratio is refused before any charge.
 
 ---
 
@@ -82,8 +91,9 @@ Carousels go through the full editorial discipline:
 
 ### Image
 
-- 15+ AI image models (FLUX 2 Pro, Nano Banana Pro, Recraft V4, GPT Image 2, Imagen 3, Ideogram V3, etc.) — list lives in MCP, never hardcoded in skill
-- Per-platform aspect ratios (4:5, 1:1, 9:16, 16:9, 2:3)
+- 15+ AI image models (FLUX 2 Pro, Nano Banana 3, Nano Banana Pro, Recraft V4, GPT Image 2, Imagen 3, Ideogram V3, etc.) — list lives in MCP, never hardcoded in skill
+- Per-platform aspect ratios (4:5, 1:1, 9:16, 16:9, 2:3), plus banner and strip ratios (4:1, 8:1, 1:4, 1:8) on Nano Banana 3
+- 1K / 2K / 4K output on Nano Banana 3
 - Reference image / character consistency
 - Vector output (SVG via Recraft)
 
